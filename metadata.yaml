@@ -1,0 +1,13 @@
+name: astrbot_plugin_pixai_gen
+display_name: PixAI 图像与视频生成
+short_desc: 在 QQ 中调用 PixAI 生成图片和视频
+desc: 调用 PixAI 官方 v2 API，支持模型与 LoRA 预设、图生视频和实际点数展示。
+version: v1.0.1
+author: PixAI 插件维护者
+astrbot_version: ">=4.16,<5"
+support_platforms:
+  - aiocqhttp
+views:
+  - name: manage
+    target: plugin_page
+    title: PixAI 管理

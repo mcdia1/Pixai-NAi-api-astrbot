@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixAI 管理</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>PixAI 管理</h1>
+        <p id="connection" class="muted">正在连接 AstrBot…</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="reload">刷新</button>
+        <button type="submit" form="settings" class="primary" id="save" disabled>保存配置</button>
+      </div>
+    </header>
+    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+    <div id="workspace" hidden>
+      <form id="settings">
+        <fieldset class="panel">
+          <legend>模型与 LoRA</legend>
+          <div class="fields">
+            <label>默认主模型版本 ID
+              <input name="default_model" inputmode="numeric" pattern="[0-9]{1,32}" placeholder="可从搜索结果选择">
+            </label>
+            <div class="field">
+              <label for="default-loras">默认启用的 LoRA</label>
+              <input id="default-loras" name="default_loras" placeholder="用逗号分隔别名">
+            </div>
+          </div>
+          <div class="table-title">
+            <h2>模型预设</h2>
+            <button type="button" id="add-model">添加模型</button>
+          </div>
+          <div class="rows" id="models"></div>
+          <div class="table-title">
+            <h2>LoRA 预设</h2>
+            <button type="button" id="add-lora">添加 LoRA</button>
+          </div>
+          <div class="rows" id="loras"></div>
+          <div class="table-title">
+            <h2>LoRA 组合</h2>
+            <button type="button" id="add-group">添加组合</button>
+          </div>
+          <div class="rows" id="groups"></div>
+          <div class="actions validate">
+            <button type="button" id="validate">检查底模与尺寸</button>
+            <span id="validation" class="muted" role="status"></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="panel">
+          <legend>图片设置</legend>
+          <div class="fields">
+            <label>默认画幅 <select name="default_aspect_ratio"></select></label>
+            <label>分辨率档位 <select name="default_size"></select></label>
+            <label>精确宽度（像素）<input type="number" name="width" min="0" max="10240" required></label>
+            <label>精确高度（像素）<input type="number" name="height" min="0" max="10240" required></label>
+            <label>每批图片数 <select name="batch_size"><option>1</option><option>4</option></select></label>
+          </div>
+          <p class="muted">宽高同时设为 0 时使用画幅和分辨率档位。</p>
+        </fieldset>
+        <fieldset class="panel">
+          <legend>视频设置</legend>
+          <div class="fields">
+            <label>视频模型 <select name="video.model"><option>tbkv1.0.1</option><option>tbkv1.0</option></select></label>
+            <label>时长（秒） <input type="number" name="video.duration" min="5" max="15" required></label>
+            <label>视频模式 <select name="video.mode"><option value="basic">基础</option><option value="professional">专业</option></select></label>
+            <label>视频发送来源
+              <select name="video.delivery">
+                <option value="url">PixAI 下载地址</option>
+                <option value="shared_file">共享文件路径</option>
+              </select>
+            </label>
+            <label>音轨语言
+              <select name="video.audio_language">
+                <option value="">PixAI 默认</option><option value="chinese">中文</option>
+                <option value="english">英语</option><option value="japanese">日语</option>
+                <option value="korean">韩语</option><option value="none">无语音</option>
+              </select>
+            </label>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" name="video.generate_audio"> 生成音轨</label>
+            <label><input type="checkbox" name="video.mixed_message"> 尝试在同一条消息中发送文字和视频</label>
+          </div>
+        </fieldset>
+        <fieldset class="panel">
+          <legend>队列与点数</legend>
+          <div class="fields">
+            <label>图片轮询间隔（秒） <input type="number" name="poll_interval" min="1.5" max="30" step="any" required></label>
+            <label>视频轮询间隔（秒） <input type="number" name="video_poll_interval" min="1.5" max="30" step="any" required></label>
+            <label>轮询超时（秒） <input type="number" name="task_timeout" min="30" max="3600" required></label>
+            <label>最大并发 <input type="number" name="max_concurrent" min="1" max="10" required></label>
+            <label>等待队列容量 <input type="number" name="max_queue" min="0" max="100" required></label>
+            <label>点数单位 <input name="cost_unit_name" maxlength="12"></label>
+          </div>
+          <div class="checks"><label><input type="checkbox" name="show_cost"> 显示实际消耗点数</label></div>
+        </fieldset>
+      </form>
+
+      <aside class="panel search-panel">
+        <h2>搜索 PixAI 模型库</h2>
+        <form id="search" class="search-form">
+          <label>类型
+            <select name="kind"><option value="MODEL">主模型</option><option value="LORA">LoRA</option></select>
+          </label>
+          <label>关键词 <input name="keyword" type="search" required maxlength="120" placeholder="输入模型或 LoRA 名称"></label>
+          <button type="submit">搜索</button>
+        </form>
+        <p class="muted" id="search-note">选定默认主模型后，LoRA 搜索会按底模筛选。</p>
+        <p id="search-status" role="status"></p>
+        <div id="results"></div>
+        <div class="actions" id="pagination" hidden>
+          <button type="button" id="prev">上一页</button>
+          <button type="button" id="next">下一页</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
